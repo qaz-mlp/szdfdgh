@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蜡笔小新 - 个人主页</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "Heiti SC", sans-serif;
+            background-color: #f4f4f4; /* 页面背景浅灰，突出白色卡片 */
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* 通用容器 */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        /* 标题通用样式 */
+        .section-title {
+            background-color: #ffd100;
+            color: #000;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        /* ====================
+           1. 导航栏
+           ==================== */
+        .navbar {
+            background-color: #ffd100;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #555;
+            transform: translateY(-2px);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #555;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .search-box input {
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 1px solid #ccc;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: #ffd100;
+            box-shadow: 0 0 8px rgba(255, 209, 0, 0.3);
+        }
+
+        /* 移动端导航简单适配 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; /* 简化处理：小屏幕隐藏链接，保留搜索 */
+            }
+        }
+
+        /* ====================
+           2. 头部横幅
+           ==================== */
+        .banner {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* ====================
+           3. 基本信息区
+           ==================== */
+        .info-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: -30px; /* 向上重叠一点横幅，增加层次感 */
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .info-list {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 两列布局 */
+            gap: 15px 50px;
+            font-size: 16px;
+        }
+
+        .info-item span:first-child {
+            font-weight: bold;
+            color: #555;
+            margin-right: 10px;
+        }
+
+        .avatar-box {
+            margin-left: 40px;
+            text-align: center;
+        }
+
+        .avatar-box img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            object-fit: cover;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .avatar-box img:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        /* ====================
+           4. 中间双栏：自我介绍 & 我的故事
+           ==================== */
+        .middle-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .intro-content, .story-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .intro-content img, .story-content img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid #ffd100;
+        }
+
+        .text-content {
+            text-align: justify;
+            font-size: 14px;
+            color: #444;
+            text-indent: 2em;
+        }
+
+        /* ====================
+           5. 底部双栏：我的朋友 & 个人相册
+           ==================== */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 朋友网格 */
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .friend-item {
+            text-align: center;
+        }
+
+        .friend-item img {
+            width: 100%;
+            aspect-ratio: 1/1; /* 正方形 */
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background-color: #eee;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .friend-item img:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .friend-name {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* 相册网格 */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .album-item img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 4px;
+            background-color: #eee;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .album-item img:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        /* ====================
+           6. 音乐播放器
+           ==================== */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+        
+        .music-player:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .music-player .music-icon {
+            width: 30px;
+            height: 30px;
+            background-color: #ffd100;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .music-player .music-info {
+            font-size: 12px;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .music-player audio {
+            width: 150px;
+            height: 30px;
+        }
+        
+        /* ====================
+           7. 页脚
+           ==================== */
+        .footer {
+            background-color: #ffd100;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        /* ====================
+           响应式适配
+           ==================== */
+        @media (max-width: 768px) {
+            .info-section {
+                flex-direction: column-reverse;
+                text-align: center;
+                margin-top: 0;
+            }
+
+            .info-list {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 20px;
+                text-align: left;
+                width: 100%;
+            }
+            
+            .avatar-box {
+                margin-left: 0;
+                margin-bottom: 10px;
+            }
+
+            .middle-section, .bottom-section {
+                grid-template-columns: 1fr; /* 单列 */
+            }
+
+            .album-grid {
+                grid-template-columns: repeat(2, 1fr); /* 相册改为2列 */
+            }
+        }
+
+        /* ====================
+            7. 留言板
+            ==================== */
+        .message-board {
+            background-color: #f9f9f9;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+
+        .board-title {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .board-subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, #FFB6C1, #87CEEB);
+            margin-bottom: 30px;
+        }
+
+        .notes-wall {
+            position: relative;
+            min-height: 400px;
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .note {
+            position: absolute;
+            width: 200px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            cursor: move;
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 1;
+        }
+
+        .note:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .note.dragging {
+            transform: scale(1.08) rotate(2deg);
+            box-shadow: 6px 6px 20px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .note.cheezus-note {
+            background-color: #FFF3CD;
+        }
+
+        .note.sylus-note {
+            background-color: #E3F2FD;
+        }
+
+        .note-pin {
+            width: 15px;
+            height: 15px;
+            background-color: #ff6b6b;
+            border-radius: 50%;
+            margin: -22px auto 10px;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .note-pin::after {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background-color: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            top: 5px;
+            left: 5px;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .note-sender {
+            font-weight: bold;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .note-delete {
+            cursor: pointer;
+            color: #ff6b6b;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 0 5px;
+        }
+
+        .note-delete:hover {
+            color: #ff4757;
+        }
+
+        .note-content {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .note-time {
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+        }
+
+        .message-input-area {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .input-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .message-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: #ffd100;
+            box-shadow: 0 0 5px rgba(255, 209, 0, 0.3);
+        }
+
+        .submit-btn {
+            background-color: #ffd100;
+            color: #333;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #ffcc00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="#">我的网页</a>
+            <a href="#">网站首页</a>
+            <a href="#">生活碎片</a>
+            <a href="#">兴趣爱好</a>
+            <a href="#">喜欢美食</a>
+            <a href="#">旅行记录</a>
+            <a href="#">登录注册</a>
+            <a href="#">留言板</a>
+        </div>
+        <div class="search-box">
+            <input type="text" placeholder="搜索">
+        </div>
+    </nav>
+
+    <!-- 2. 头部横幅 -->
+    <header class="banner">
+        <!-- 使用占位图，实际使用时请替换 src -->
+        <img src="index/微信图片_20260314015006_343_36.jpg" alt="蜡笔小新及朋友群像">
+    </header>
+
+    <div class="container">
+        <!-- 3. 基本信息区 -->
+        <section class="info-section">
+            <div class="info-list">
+                <div class="info-item"><span>姓名:</span>卢雨可</div>
+                <div class="info-item"><span>家乡:</span>茂名高州</div>
+                <div class="info-item"><span>学校:</span>广东工业大学</div>
+                <div class="info-item"><span>兴趣爱好:</span>看漫画、画画</div>
+                <div class="info-item"><span>专业:</span>产品设计</div>
+                <div class="info-item"><span>技能:</span>绘画</div>
+                <div class="info-item"><span>班级:</span>25级2班</div>
+                <div class="info-item"><span>座右铭:</span>把日子过成诗，把热爱藏进生活</div>
+                <div class="info-item"><span>学号:</span>3225006680</div>
+                <div class="info-item"><span>星座:</span>天秤座</div>
+            </div>
+            <div class="avatar-box">
+                <img src="index/微信图片_20260314015249_344_36.jpg" alt="蜡笔小新头像">
+            </div>
+        </section>
+
+        <!-- 4. 中间双栏区域 -->
+        <div class="middle-section">
+            <!-- 自我介绍 -->
+            <article class="card">
+                <div class="section-title">自我介绍</div>
+                <div class="intro-content">
+                    <img src="index/微信图片_20260314015500_345_36.jpg" alt="证件照小新">
+                    <div class="text-content">
+                        性格外向活泼，可以跟大部分人聊得来，随和，能融洽的处理自己的交友关系，喜欢帮助别人，有团队合作精神，也有独立解决事情的性格，虽然平时比较不正经，但对于重要的是，会严肃面对，不拖拉，不懈怠。
+                    </div>
+                </div>
+            </article>
+
+            <!-- 我的故事 -->
+            <article class="card">
+                <div class="section-title">我的故事</div>
+                <div class="story-content">
+                    <div class="text-content">
+                        我是一名普通学生，每天按时上课、认真完成作业。课余看看书、散散步，和同学说说笑笑。没有耀眼光环，只在平凡日常里踏实努力，慢慢成长，相信坚持与认真，终会让普通的自己闪闪发光。
+                    </div>
+                    <img src="index/微信图片_20260314015638_346_36.jpg" alt="惊讶的小新">
+                </div>
+            </article>
+        </div>
+
+        <!-- 5. 底部双栏区域 -->
+        <div class="bottom-section">
+            <!-- 我的朋友 -->
+            <section class="card">
+                <div class="section-title">我的喜欢</div>
+                <div class="friends-grid">
+                    <div class="friend-item">
+                        <img src="index/微信图片_20260314020540_348_36.jpg" alt="樱田妮妮">
+                        <div class="friend-name"></div>
+                    </div>
+                    <div class="friend-item">
+                        <img src="index/微信图片_20260314020541_349_36.jpg" alt="佐藤正男">
+                        <div class="friend-name"></div>
+                    </div>
+                    <div class="friend-item">
+                        <img src="index/微信图片_20260314020542_350_36.jpg" alt="野原小白">
+                        <div class="friend-name"></div>
+                    </div>
+                    <div class="friend-item">
+                        <img src="index/微信图片_20260314020543_351_36.jpg" alt="阿呆">
+                        <div class="friend-name"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 个人相册 -->
+            <section class="card">
+                <div class="section-title">个人相册</div>
+                
+                    <div class="album-item"><img src="index/微信图片_20260314021529_354_36.jpg" alt="相册图片1"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 6. 音乐播放器 -->
+    <div class="music-player">
+        <div class="music-icon" onclick="toggleMusic()">
+            ♪
+        </div>
+        <div class="music-info" id="musicInfo">正在播放: 背景音乐</div>
+        <audio id="bgMusic" controls autoplay loop>
+            <source src="music/11.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // 页面加载后自动播放音乐
+        document.addEventListener('DOMContentLoaded', function() {
+            const bgMusic = document.getElementById('bgMusic');
+            bgMusic.volume = 0.5; // 设置音量为50%
+
+            // 尝试自动播放
+            function attemptPlay() {
+                bgMusic.play().then(function() {
+                    console.log('音乐自动播放成功');
+                }).catch(function(error) {
+                    console.log('自动播放被阻止，等待用户交互:', error);
+
+                    // 监听页面点击事件，用户交互后播放音乐
+                    document.addEventListener('click', function playOnce() {
+                        bgMusic.play();
+                        document.removeEventListener('click', playOnce);
+                    }, { once: true });
+                });
+            }
+
+            attemptPlay();
+        });
+    </script>
+
+    <!-- 7. 留言板 -->
+    <section class="message-board">
+        <h2 class="board-title">Cheezus&Sylus的专属留言板</h2>
+        <p class="board-subtitle">将心意写在便签上，贴在属于我们的角落</p>
+        <div class="divider"></div>
+
+        <div class="notes-wall" id="notesWall">
+            <!-- Cheezus的便签 -->
+            <div class="note cheezus-note" data-id="1">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">今天要打定轨哦</div>
+                <div class="note-time"></div>
+            </div>
+
+            <div class="note cheezus-note" data-id="2">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">明天有快递要拿</div>
+                <div class="note-time"></div>
+            </div>
+
+            <div class="note cheezus-note" data-id="3">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">玩盒子面包坊</div>
+                <div class="note-time">20:00</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="4">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">疾速追杀：芭蕾杀姬</div>
+                <div class="note-time">20:27</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="5">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">steam猫猫头像框</div>
+                <div class="note-time">22:14</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="15">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">今天也要开心哦</div>
+                <div class="note-time">07:30</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="16">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">想吃草莓蛋糕</div>
+                <div class="note-time">11:20</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="17">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">新出的游戏看起来好好玩</div>
+                <div class="note-time">13:45</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="18">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">今天阳光真好</div>
+                <div class="note-time">15:10</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="19">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">收到你的消息啦</div>
+                <div class="note-time">17:30</div>
+            </div>
+
+            <div class="note cheezus-note" data-id="20">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">晚上一起吃饭吧</div>
+                <div class="note-time">18:00</div>
+            </div>
+
+            <!-- Sylus的便签 -->
+            <div class="note sylus-note" data-id="6">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">冰箱里有蛋糕</div>
+                <div class="note-time"></div>
+            </div>
+
+            <div class="note sylus-note" data-id="7">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">需要帮忙的话告诉我</div>
+                <div class="note-time"></div>
+            </div>
+
+            <div class="note sylus-note" data-id="8">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">夜钓时很安静</div>
+                <div class="note-time">20:27</div>
+            </div>
+
+            <div class="note sylus-note" data-id="9">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">收到你的留言了，想你</div>
+                <div class="note-time">22:14</div>
+            </div>
+
+            <div class="note sylus-note" data-id="10">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">记得按时吃饭</div>
+                <div class="note-time">08:30</div>
+            </div>
+
+            <div class="note sylus-note" data-id="11">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">今天天气不错，要不要出去走走？</div>
+                <div class="note-time">10:15</div>
+            </div>
+
+            <div class="note sylus-note" data-id="12">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">看到你喜欢的书了，要不要买给你？</div>
+                <div class="note-time">14:20</div>
+            </div>
+
+            <div class="note sylus-note" data-id="13">
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Sylus</span>
+                    <span class="note-delete">×</span>
+                </div>
+               
+                <div class="note-content">给你买了奶茶，放在桌上了</div>
+                <div class="note-time">19:00</div>
+            </div>
+        </div>
+
+        <div class="message-input-area">
+            <h3 class="input-title">给他们留言</h3>
+            <textarea class="message-input" id="messageInput" placeholder="写下你想对他们的話..."></textarea>
+            <button class="submit-btn" id="submitBtn">发布留言</button>
+            <p class="input-hint">提示：点击并拖动便签可以移动位置，点击×按钮删除留言</p>
+        </div>
+    </section>
+
+    <!-- 8. 页脚 -->
+    <footer class="footer">
+        <p>Copyright © 2026 卢雨可 rights reserved.</p>
+        <p>qq邮箱:3606979288@qq.com</p>
+    </footer>
+
+    <script>
+        // 页面加载完成后自动播放音乐
+        window.onload = function() {
+            const audio = document.getElementById("bgMusic");
+            audio.play().catch(function(error) {
+                console.log("自动播放被阻止，需要用户交互后才能播放");
+                document.getElementById("musicInfo").textContent = "点击播放音乐";
+            });
+
+            // 初始化便签位置
+            initNotesPosition();
+        };
+
+        function toggleMusic() {
+            const audio = document.getElementById("bgMusic");
+            if (audio.paused) {
+                audio.play();
+                document.getElementById("musicInfo").textContent = "正在播放: 背景音乐";
+            } else {
+                audio.pause();
+                document.getElementById("musicInfo").textContent = "音乐已暂停";
+            }
+        }
+
+        // 初始化便签位置
+        function initNotesPosition() {
+            const notes = document.querySelectorAll('.note');
+            const notesWall = document.getElementById('notesWall');
+            const wallWidth = notesWall.offsetWidth;
+            const wallHeight = notesWall.offsetHeight;
+
+            // 使用泊松盘采样算法确保便签均匀分布但不整齐
+            const notePositions = [];
+            const minDistance = 220; // 便签之间的最小距离
+            const maxAttempts = 30; // 每个位置的最大尝试次数
+
+            // 在便签墙内生成均匀分布的位置
+            function generatePositions() {
+                const positions = [];
+                const cellSize = minDistance / Math.sqrt(2);
+                const grid = {};
+
+                function getGridKey(x, y) {
+                    return Math.floor(x / cellSize) + ',' + Math.floor(y / cellSize);
+                }
+
+                function isValidPosition(x, y) {
+                    // 检查是否在边界内
+                    if (x < 20 || x > wallWidth - 220 || y < 20 || y > wallHeight - 170) {
+                        return false;
+                    }
+
+                    // 检查与已有位置的距离
+                    const key = getGridKey(x, y);
+                    if (grid[key]) return false;
+
+                    // 检查周围网格
+                    const cellX = Math.floor(x / cellSize);
+                    const cellY = Math.floor(y / cellSize);
+
+                    for (let i = -2; i <= 2; i++) {
+                        for (let j = -2; j <= 2; j++) {
+                            const neighborKey = (cellX + i) + ',' + (cellY + j);
+                            if (grid[neighborKey]) {
+                                const neighbor = grid[neighborKey];
+                                const dist = Math.sqrt((x - neighbor.x) ** 2 + (y - neighbor.y) ** 2);
+                                if (dist < minDistance) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+
+                    return true;
+                }
+
+                // 随机选择第一个点
+                let firstX, firstY;
+                do {
+                    firstX = Math.random() * (wallWidth - 240) + 20;
+                    firstY = Math.random() * (wallHeight - 190) + 20;
+                } while (!isValidPosition(firstX, firstY));
+
+                positions.push({ x: firstX, y: firstY });
+                grid[getGridKey(firstX, firstY)] = { x: firstX, y: firstY };
+
+                // 使用活动列表生成其他点
+                const activeList = [positions[0]];
+
+                while (activeList.length > 0 && positions.length < notes.length) {
+                    const randomIndex = Math.floor(Math.random() * activeList.length);
+                    const point = activeList[randomIndex];
+                    let found = false;
+
+                    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const distance = minDistance + Math.random() * minDistance;
+                        const newX = point.x + Math.cos(angle) * distance;
+                        const newY = point.y + Math.sin(angle) * distance;
+
+                        if (isValidPosition(newX, newY)) {
+                            positions.push({ x: newX, y: newY });
+                            grid[getGridKey(newX, newY)] = { x: newX, y: newY };
+                            activeList.push({ x: newX, y: newY });
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found) {
+                        activeList.splice(randomIndex, 1);
+                    }
+                }
+
+                return positions;
+            }
+
+            // 生成位置并分配给便签
+            const positions = generatePositions();
+            notes.forEach((note, index) => {
+                if (index < positions.length) {
+                    note.style.left = positions[index].x + 'px';
+                    note.style.top = positions[index].y + 'px';
+                } else {
+                    // 如果位置不够，随机放置剩余便签
+                    const randomX = Math.max(20, Math.floor(Math.random() * (wallWidth - 240)));
+                    const randomY = Math.max(20, Math.floor(Math.random() * (wallHeight - 190)));
+                    note.style.left = randomX + 'px';
+                    note.style.top = randomY + 'px';
+                }
+
+                // 添加拖拽功能
+                makeDraggable(note);
+
+                // 添加删除功能
+                const deleteBtn = note.querySelector('.note-delete');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    note.remove();
+                });
+            });
+        }
+
+        // 使元素可拖拽
+        function makeDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+            element.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+
+                // 获取鼠标初始位置
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+
+                // 添加拖拽样式类
+                element.classList.add('dragging');
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+
+                // 计算新位置
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                // 设置元素新位置
+                let newTop = element.offsetTop - pos2;
+                let newLeft = element.offsetLeft - pos1;
+
+                // 确保便签不超出边界
+                const notesWall = document.getElementById('notesWall');
+                const wallRect = notesWall.getBoundingClientRect();
+                const noteRect = element.getBoundingClientRect();
+
+                // 限制在便签墙内
+                if (newTop < 0) newTop = 0;
+                if (newLeft < 0) newLeft = 0;
+                if (newTop + noteRect.height > wallRect.height) {
+                    newTop = wallRect.height - noteRect.height;
+                }
+                if (newLeft + noteRect.width > wallRect.width) {
+                    newLeft = wallRect.width - noteRect.width;
+                }
+
+                element.style.top = newTop + "px";
+                element.style.left = newLeft + "px";
+            }
+
+            function closeDragElement() {
+                // 停止移动
+                document.onmouseup = null;
+                document.onmousemove = null;
+
+                // 移除拖拽样式类
+                element.classList.remove('dragging');
+            }
+        }
+
+        // 发布新留言
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const messageInput = document.getElementById('messageInput');
+            const content = messageInput.value.trim();
+
+            if (content === '') {
+                alert('请输入留言内容');
+                return;
+            }
+
+            // 获取当前时间
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const time = hours + ':' + minutes;
+
+            // 创建新便签
+            const notesWall = document.getElementById('notesWall');
+            const newNote = document.createElement('div');
+            newNote.className = 'note cheezus-note';
+            newNote.innerHTML = `
+                <div class="note-pin"></div>
+                <div class="note-header">
+                    <span class="note-sender">Cheezus</span>
+                    <span class="note-delete">×</span>
+                </div>
+                <div class="note-content">${content}</div>
+                <div class="note-time">${time}</div>
+            `;
+
+            // 随机位置
+            const noteWidth = 200;
+            const noteHeight = 150;
+            const maxX = notesWall.offsetWidth - noteWidth - 40;
+            const maxY = notesWall.offsetHeight - noteHeight - 40;
+
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+            newNote.style.left = randomX + 'px';
+            newNote.style.top = randomY + 'px';
+
+            // 添加拖拽和删除功能
+            makeDraggable(newNote);
+            newNote.querySelector('.note-delete').addEventListener('click', function(e) {
+                e.stopPropagation();
+                newNote.remove();
+            });
+
+            // 添加到便签墙
+            notesWall.appendChild(newNote);
+
+            // 清空输入框
+            messageInput.value = '';
+        });
+    </script>
+</body>
+</html>
